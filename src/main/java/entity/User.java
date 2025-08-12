@@ -1,5 +1,7 @@
 package entity;
 
+import com.fasterxml.jackson.annotation.JsonIdentityInfo;
+import com.fasterxml.jackson.annotation.ObjectIdGenerators;
 import controller.ArcticleActionController;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
@@ -17,10 +19,17 @@ import java.util.List;
 @Getter
 @Setter
 @Entity
-@Table(name = "Users", uniqueConstraints = {
-@UniqueConstraint(columnNames = "username", name = "CKDuplicateUser")
-})
-@NoArgsConstructor
+@Table(
+        name = "Users",
+        uniqueConstraints = {
+                @UniqueConstraint(columnNames = "username", name = "CKDuplicateUser"),
+                @UniqueConstraint(columnNames = "email", name = "CKDuplicateEmail")
+        }
+)
+@JsonIdentityInfo(
+        generator = ObjectIdGenerators.PropertyGenerator.class,
+        property = "id"
+)@NoArgsConstructor
 public class User extends BaseEntity{
 
     @Column(nullable = false,updatable = false,unique = true)
@@ -61,4 +70,10 @@ public class User extends BaseEntity{
         this.preferences = preferences;
         this.articleActionList = articleActionList;
     }
+
+    public void addArticleAction(ArticleAction action) {
+        articleActionList.add(action);
+        action.setUser(this);
+    }
+
 }

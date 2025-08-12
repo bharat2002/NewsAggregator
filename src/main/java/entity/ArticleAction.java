@@ -1,15 +1,25 @@
 package entity;
 
+import com.fasterxml.jackson.annotation.JsonIdentityInfo;
+import com.fasterxml.jackson.annotation.ObjectIdGenerators;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.*;
 import util.ActionType;
 
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "article_actions")
-@Getter
+@Table(name = "article_actions",
+        indexes = {
+                @Index(name = "idx_article_user", columnList = "articleId, user_id")
+        }
+)
+@JsonIdentityInfo(
+        generator = ObjectIdGenerators.PropertyGenerator.class,
+        property = "id"
+)@Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
@@ -20,11 +30,12 @@ public class ArticleAction extends BaseEntity {
     @Column(nullable = false)
     private String articleId;
 
-    @ManyToOne(optional = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
+
     private User user;
 
-    @NotBlank
+    @NotNull
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
     ActionType type;

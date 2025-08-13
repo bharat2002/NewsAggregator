@@ -1,4 +1,10 @@
+// service/NewsService.java
 package service;
 
-public class NewsService {
+import dto.news.NewsResponse;
+import dto.news.NewsSearchResponse;
+
+public interface NewsService {
+    NewsResponse getNewsForCurrentUser();
+    NewsSearchResponse searchNews(String keyword);
 }
